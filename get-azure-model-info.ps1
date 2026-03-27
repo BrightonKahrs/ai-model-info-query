@@ -8,8 +8,8 @@
 .PARAMETER SubscriptionId
     Optional. Scope to a single subscription ID. If omitted, queries all enabled subscriptions.
 .EXAMPLE
-    ./cloud-shell-query.ps1
-    ./cloud-shell-query.ps1 -SubscriptionId "00000000-0000-0000-0000-000000000000"
+    ./get-azure-model-info.ps1
+    ./get-azure-model-info.ps1 -SubscriptionId "00000000-0000-0000-0000-000000000000"
 #>
 param(
     [string]$SubscriptionId
