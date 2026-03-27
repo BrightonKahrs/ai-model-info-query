@@ -1,8 +1,9 @@
 <#
 .SYNOPSIS
-    Lists all Cognitive Services / OpenAI model deployments with upgrade options.
+    Lists all Azure OpenAI / AI Services model deployments with upgrade options.
 .DESCRIPTION
-    Queries across all subscriptions (or a specific one) for AI model deployments.
+    Queries across all subscriptions (or a specific one) for AI model deployments
+    from OpenAI, AIServices, and CognitiveServices resource kinds.
     Designed for Azure Cloud Shell (PowerShell).
 .PARAMETER SubscriptionId
     Optional. Scope to a single subscription ID. If omitted, queries all enabled subscriptions.
@@ -16,6 +17,9 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+# Resource kinds that support model deployments
+$DeploymentKinds = @('OpenAI', 'AIServices', 'CognitiveServices')
+
 if ($SubscriptionId) {
     $subs = @(Get-AzSubscription -SubscriptionId $SubscriptionId)
 } else {
@@ -24,7 +28,9 @@ if ($SubscriptionId) {
 
 $results = foreach ($sub in $subs) {
     Set-AzContext -SubscriptionId $sub.Id | Out-Null
-    $accounts = Get-AzCognitiveServicesAccount
+    Write-Host "Scanning subscription: $($sub.Name)..." -ForegroundColor Yellow
+    $accounts = Get-AzCognitiveServicesAccount |
+        Where-Object { $_.AccountType -in $DeploymentKinds }
 
     foreach ($acct in $accounts) {
         try {
@@ -44,6 +50,7 @@ $results = foreach ($sub in $subs) {
                 Subscription  = $sub.Name
                 ResourceGroup = $acct.ResourceGroupName
                 Resource      = $acct.AccountName
+                Kind          = $acct.AccountType
                 Deployment    = $d.Name
                 Model         = "$($d.Properties.Model.Name) ($($d.Properties.Model.Version))"
                 UpgradeOption = $upgrade
